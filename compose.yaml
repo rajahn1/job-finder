@@ -1,0 +1,23 @@
+services:
+  api:
+    build:
+      context: ./apps/api
+    environment:
+      ALLOWED_ORIGINS: http://localhost:3000
+      GREENHOUSE_BOARDS: ${GREENHOUSE_BOARDS:-vtex}
+      LEVER_SITES: ${LEVER_SITES:-ciandt,swile,Flex}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
